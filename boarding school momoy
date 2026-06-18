@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPMB BOARDING SCHOOL MOMOY</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#4f46e5,#7c3aed);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.container{
+background:#fff;
+width:100%;
+max-width:650px;
+padding:25px;
+border-radius:18px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+
+/* HEADER CENTER */
+h1{
+text-align:center;
+color:#4f46e5;
+margin-bottom:5px;
+font-size:22px;
+}
+
+.subtitle{
+text-align:center;
+color:#666;
+margin-bottom:15px;
+font-size:14px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:2px solid #ddd;
+border-radius:10px;
+font-size:15px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+background:#4f46e5;
+color:#fff;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#4338ca;
+}
+
+.hasil{
+display:none;
+margin-top:20px;
+padding:20px;
+border-radius:15px;
+}
+
+.lolos{
+background:#dcfce7;
+color:#166534;
+border:2px solid #22c55e;
+}
+
+.gagal{
+background:#fee2e2;
+color:#991b1b;
+border:2px solid #ef4444;
+}
+
+#qrcode{
+display:flex;
+justify-content:center;
+margin-top:10px;
+}
+
+hr{
+margin:12px 0;
+border:1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HEADER CENTER -->
+<h1>🏫✨ SPMB BOARDING SCHOOL MOMOY ✨🏫</h1>
+<p class="subtitle">Sistem Penerimaan Peserta Didik Baru</p>
+
+<select id="jenjang">
+<option value="">Pilih Jenjang</option>
+<option>TK</option>
+<option>SD</option>
+<option>SMP</option>
+<option>SMA</option>
+<option>SMK</option>
+</select>
+
+<input id="nama" placeholder="Nama Siswa/i">
+<input id="asrama" placeholder="Nama Asrama">
+
+<button onclick="cek()">🔍 Cek Hasil</button>
+
+<div id="hasil" class="hasil"></div>
+
+</div>
+
+<script>
+
+function randomAntrian(){
+return Math.floor(1000 + Math.random() * 9000);
+}
+
+function cek(){
+
+let nama = document.getElementById("nama").value.trim();
+let jenjang = document.getElementById("jenjang").value;
+let asrama = document.getElementById("asrama").value.trim();
+
+if(!nama || !jenjang || !asrama){
+alert("Lengkapi data!");
+return;
+}
+
+let hasil = document.getElementById("hasil");
+
+let tahun = new Date().getFullYear();
+let noPeserta =
+`SPMB/${tahun}/${Math.floor(1000 + Math.random()*9000)}`;
+
+let kamar = ["A","B","C","D"][Math.floor(Math.random()*4)]
++ "-" + Math.floor(100 + Math.random()*900);
+
+let antrian = randomAntrian();
+
+let lolos = Math.random() < 0.6;
+
+hasil.style.display = "block";
+
+if(lolos){
+
+hasil.className = "hasil lolos";
+
+hasil.innerHTML = `
+<h2>🎉 SELAMAT KAMU LOLOS SPMB!</h2>
+
+<hr>
+
+<p><b>Nama :</b> ${nama}</p>
+<p><b>No Peserta :</b> ${noPeserta}</p>
+<p><b>Jenjang :</b> ${jenjang}</p>
+<p><b>Asrama :</b> ${asrama}</p>
+<p><b>Nomor Kamar :</b> ${kamar}</p>
+<p><b>Nomor Antrian :</b> ${antrian}</p>
+
+<hr>
+
+<h3>📅 Jadwal Daftar Ulang</h3>
+<p>Senin - Rabu, 6 - 8 Juli 2026</p>
+<p>08.00 - 15.00 WIB</p>
+<p>Aula Utama Mall Boarding School Momoy</p>
+
+<hr>
+
+<h3>📄 Berkas</h3>
+<p>- Fotokopi KK</p>
+<p>- Fotokopi Akta</p>
+<p>- Pas Foto 3x4</p>
+
+<hr>
+
+<h3>🎟️ QR Code</h3>
+<div id="qrcode"></div>
+
+<hr>
+
+<p>📌 Tunjukkan QR ini saat daftar ulang</p>
+`;
+
+document.getElementById("qrcode").innerHTML = "";
+new QRCode(document.getElementById("qrcode"), {
+text: `${nama}|${noPeserta}|${jenjang}|${asrama}`,
+width: 150,
+height: 150
+});
+
+confetti({
+particleCount: 250,
+spread: 180,
+origin: { y: 0.6 }
+});
+
+}else{
+
+hasil.className = "hasil gagal";
+
+hasil.innerHTML = `
+<h2>😔 MOHON MAAF</h2>
+
+<hr>
+
+<p><b>Nama :</b> ${nama}</p>
+<p><b>No Peserta :</b> ${noPeserta}</p>
+<p><b>Jenjang :</b> ${jenjang}</p>
+<p><b>Asrama :</b> ${asrama}</p>
+
+<p><b>Status :</b> BELUM LOLOS</p>
+
+<hr>
+
+<p>
+Terima kasih telah mengikuti seleksi<br>
+SPMB Boarding School Momoy.<br>
+Tetap semangat dan terus berprestasi.
+</p>
+`;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
